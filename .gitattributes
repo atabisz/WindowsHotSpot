@@ -1,0 +1,15 @@
+# Line endings
+#
+# Text files are stored LF-normalized in the repository and checked out CRLF.
+# This kills the whole-file "every line changed" diffs that show up when a tool
+# rewrites a file with the other convention: git normalizes on the way in, so
+# the diff shows only the real content change.
+#
+# eol=crlf (not just text=auto) because this is a Windows-only project — WinForms,
+# Inno Setup, PowerShell, windows-latest CI — and it pins the working tree to CRLF
+# regardless of each dev's core.autocrlf. It also matches the bytes already on
+# disk here, so nothing gets rewritten.
+* text=auto eol=crlf
+
+# Binary — never touch these
+*.ico binary
