@@ -46,9 +46,14 @@ The mouse hot corner fires the right action reliably every time, on any screen, 
 
 *(none — all requirements validated)*
 
-## Current Milestone
+## Current Milestone: v1.7 Handler Utility Extraction
 
-No active milestone. v1.6 Window Transparency shipped 2026-05-06.
+**Goal:** Eliminate four-way duplication of `IsElevatedProcess` and `IsPhysicallyDown` by extracting them into a single shared static utility class.
+
+**Target changes:**
+- New `WindowHandlerUtils` static class with `IsElevatedProcess(IntPtr hwnd)` and `IsPhysicallyDown(int vk)`
+- Remove private copies from all four handlers: `WindowDragHandler`, `ScrollResizeHandler`, `AlwaysOnTopHandler`, `WindowTransparencyHandler`
+- Update all call sites to use the shared utility
 
 ### Out of Scope
 
@@ -132,7 +137,7 @@ No active milestone. v1.6 Window Transparency shipped 2026-05-06.
 | Per-edge screen clamping in scroll resize | Whole-window clamp refuses resize when any edge is at boundary; per-edge allows partial grow | ✓ Good |
 | `GetWindowText` for AOT balloon title | Target app's name makes feedback immediately meaningful vs generic "WindowsHotSpot" | ✓ Good |
 | Three independent WH_KEYBOARD_LL hooks | Each handler owns modifier state; no cross-handler coupling; consistent with WH_KEYBOARD_LL-per-consumer pattern | ✓ Good |
-| `IsElevatedProcess` / `IsPhysicallyDown` duplicated across handlers | Pragmatic for v1.5/v1.6; candidate for shared utility extraction in future refactor | ⚠️ Revisit |
+| `IsElevatedProcess` / `IsPhysicallyDown` extracted to `WindowHandlerUtils` | Pragmatic duplication in v1.5/v1.6; extracted in v1.7 — static, no handler state, identical across all 4 handlers | ✓ Good |
 | Clone `ScrollResizeHandler` for `WindowTransparencyHandler` | Proven pattern; consistent keyboard hook ownership model across all four handlers | ✓ Good |
 | No `!isInjected` guard on VK_LSHIFT in transparency handler | AltGr synthesizes fake LCtrl but not LShift; guard would be dead code | ✓ Good |
 | OR-lambda for `WheelSuppressionPredicate` | Field is single-slot (not event); OR-lambda is the only way to combine two handlers | ✓ Good |
@@ -158,4 +163,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-06 — v1.6 Window Transparency shipped*
+*Last updated: 2026-05-14 — v1.7 Handler Utility Extraction started*

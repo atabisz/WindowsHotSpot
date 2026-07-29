@@ -1,37 +1,37 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.6
-milestone_name: Window Transparency
-status: complete
+milestone: v1.7
+milestone_name: Handler Utility Extraction
+status: planning
 stopped_at: ""
-last_updated: "2026-05-06"
-last_activity: "2026-05-06 — Phase 12 complete: WindowTransparencyHandler wired + TransparencyStep in Settings UI"
+last_updated: "2026-05-14"
+last_activity: "2026-05-14 — Milestone v1.7 started"
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 100
+  total_phases: 1
+  completed_phases: 0
+  total_plans: 1
+  completed_plans: 0
+  percent: 0
 ---
 
 # State: WindowsHotSpot
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-05-06 after v1.5 milestone)
+See: .planning/PROJECT.md (updated 2026-05-14 after v1.6 milestone)
 
 **Core value:** The mouse hot corner fires the right action reliably every time, on any screen, with zero friction.
-**Current focus:** v1.6 Window Transparency — SHIPPED 2026-05-06
+**Current focus:** v1.7 Handler Utility Extraction — extract IsElevatedProcess + IsPhysicallyDown into WindowHandlerUtils
 
 ## Current Position
 
-Phase: 12 — complete
-Plan: 12-01 — complete
-Status: v1.6 milestone complete
-Last activity: 2026-05-06 — Phase 12 Plan 01 complete
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-05-14 — Milestone v1.7 started
 
 ```
-Progress: [████████████████████] 100% (2/2 phases)
+Progress: [░░░░░░░░░░░░░░░░░░░░] 0% (0/1 phases)
 ```
 
 ## Accumulated Context
@@ -40,38 +40,17 @@ Progress: [████████████████████] 100% (2
 
 All decisions logged in PROJECT.md Key Decisions table.
 
-**Phase 8:**
-- Double-click detection in HookManager; `GetDoubleClickTime`/`SM_CXDOUBLECLK` polled live (not cached)
-- Tracking state reset after detection; suppressed clicks never feed tracking state
-
-**Phase 9:**
-- `ScrollResizeHandler` mirrors `WindowDragHandler` keyboard hook pattern exactly
-- Cursor-anchor math: `fx=(cursorX-left)/w, newLeft=cursorX-(fx*nw)`
-- `Screen.WorkingArea` for clamping (not `Bounds`) — taskbar excluded
-- Per-edge clamping; min-size re-applied after screen clamp
-
-**Phase 10:**
-- AOT uses `MouseButtonChanged` (not `MouseDoubleClicked`) — Ctrl+Alt clicks suppressed before detection block
-- `_lastDownTime != 0` guard prevents single-click false trigger
-- `GetWindowText` for balloon title
-
-**Phase 11:**
-- `WindowTransparencyHandler` clones `ScrollResizeHandler` pattern exactly — same hook, different action
-- LWA_ALPHA OR'd with existingFlags to preserve LWA_COLORKEY on color-key windows (TRNSP-03)
-- VK_LSHIFT case has no `!isInjected` guard — AltGr does not synthesize LShift
-- Alpha clamped to 25-255 to prevent window becoming invisible (TRNSP-05)
-
-**Phase 12:**
-- `WheelSuppressionPredicate` is single-slot field (not event); combined via OR-lambda: `msg => _scrollResizeHandler.ShouldSuppressWheel(msg) || _windowTransparencyHandler.ShouldSuppressWheel(msg)`
-- `SettingsForm` Window Interactions group height 48→78px; `buttonPanelTop` formula updated +56→+86
+**v1.7 context:**
+- Only IsElevatedProcess and IsPhysicallyDown are fully-identical static helpers across all 4 handlers — the only safe extraction targets
+- KeyboardCallback has too much per-handler variance to extract
+- Target: WindowHandlerUtils static class (no base class, no interface — avoids coupling)
+- Pure refactor: zero behavior change, ~80 lines net deleted
 
 ### Blockers/Concerns
 
-- `Screen.DeviceName` stability as monitor identity key is medium-confidence — validate empirically in next monitor-touching feature
-- `IsElevatedProcess` / `IsPhysicallyDown` duplicated across three handlers — candidate for shared utility extraction (deferred)
-- Code review WR-01: `Ctrl+Alt+Shift+Scroll` fires both ScrollResizeHandler and WindowTransparencyHandler concurrently — `ScrollResizeHandler` needs `!_lShiftDown` guard to prevent simultaneous resize+transparency. Low priority (chords don't overlap in practice) but worth fixing in next session.
+None.
 
 ## Session Continuity
 
-Last session: 2026-05-06 — v1.6 milestone complete
-Stopped at: Phase 12 complete — milestone shipped
+Last session: 2026-05-14 — v1.7 milestone initialized
+Stopped at: Phase 13 — not yet started
